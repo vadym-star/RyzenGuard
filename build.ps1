@@ -18,7 +18,7 @@ if (-not (Test-Path "$deps\lib\libryzenadj.dll")) {
 # 2. The app
 dotnet build (Join-Path $root 'src\RyzenGuard.csproj') -c Release --nologo -v quiet
 if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
-$version = (Get-Item (Join-Path $root 'src\bin\Release\net48\RyzenGuard.exe')).VersionInfo.ProductVersion
+$version = (Get-Item (Join-Path $root 'src\bin\Release\net48\RyzenGuard.exe')).VersionInfo.ProductVersion -replace '\+.*$', ''
 
 # 3. Folder layout: the drivers must sit next to the exe
 $dist = Join-Path $root 'dist'
