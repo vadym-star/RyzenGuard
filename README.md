@@ -141,6 +141,43 @@ For UI work without admin rights or hardware: `dotnet build src -c Preview`, the
 - **UI** in WPF on .NET Framework 4.8. The window is destroyed when you close it to the tray, so in the background
   RyzenGuard uses about 0.3% of one CPU core and around 12 MB of memory.
 
+## FAQ
+
+**How do I stop my Lenovo Legion from resetting the CPU power limits?**
+Lenovo firmware restores its own STAPM, Fast and Slow limits whenever you switch modes with Fn+Q, plug in the charger
+or wake the laptop. Tools like RyzenAdj or Ryzen Controller apply your limits once, so they get lost. RyzenGuard reads
+the limits back every few seconds (every 5 s by default, adjustable) and re-applies yours as soon as they change.
+
+**Is RyzenGuard an alternative to Ryzen Controller or Universal x86 Tuning Utility?**
+For keeping power limits on an AMD Ryzen laptop, yes. It uses the same RyzenAdj library, but stays in the tray and
+restores the limits automatically. It also adds Lenovo performance modes, fan control, GPU options and a battery charge
+limit, so on a Lenovo laptop it can also replace Lenovo Vantage or Legion Space for daily use.
+
+**How is it different from Lenovo Legion Toolkit?**
+Legion Toolkit is a great tool for Lenovo laptops. It can change CPU power limits only on models whose firmware has a
+Custom mode with power settings. RyzenGuard sets the limits directly through RyzenAdj on any supported AMD Ryzen CPU,
+including older Legions without that option, and also works on non-Lenovo laptops.
+
+**My Fn+Q key does not work. How do I change the Lenovo performance mode?**
+Open RyzenGuard and pick Quiet, Balanced or Performance on the Dashboard, the Performance page or in the tray menu. It
+switches the same firmware mode as Fn+Q.
+
+**How do I lower the TDP / power limit of a Ryzen laptop to stop overheating?**
+Set the sustained (STAPM), boost (Fast) and long boost (Slow) power to a lower value, for example 25–30 W on a 45 W
+CPU, and press Apply. RyzenGuard keeps those values even when the firmware tries to reset them.
+
+**How do I limit battery charging to 80% on a Lenovo laptop?**
+Open the Battery page and choose Custom limit. RyzenGuard pauses charging at your limit (60–100%) and resumes 3% below
+it. Lenovo's own conservation mode (about 60%) and rapid charge are there too.
+
+**Does it work on Intel laptops?**
+No. CPU power limits use RyzenAdj, which only supports AMD Ryzen mobile processors.
+
+**Does it make my laptop faster?**
+It lets you choose. Lower limits give a cooler, quieter laptop that does not throttle; higher limits give more
+performance until the cooling runs out. On the test laptop, raising the limit from 25 W to 30 W gave about 10% more FPS
+in a CPU-bound game, while 35 W gave nothing more than extra heat.
+
 ## Contributing
 
 Pull requests and forks are welcome, especially:

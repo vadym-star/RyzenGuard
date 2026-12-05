@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vadym-star.github.io/RyzenGuard/sitemap.xml

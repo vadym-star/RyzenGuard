@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RyzenGuard: keep AMD Ryzen laptop power limits, Lenovo Legion modes and fans under control</title>
+<meta name="description" content="Free, open-source Windows tool that keeps your AMD Ryzen laptop's CPU power limits (STAPM, Fast, Slow, TDP) and temperature limit after Lenovo and other firmware reset them. Performance modes without Fn+Q, fan control, NVIDIA GPU options, battery charge limit. A Ryzen Controller and RyzenAdj GUI alternative.">
+<meta name="keywords" content="RyzenAdj GUI, Ryzen Controller alternative, Ryzen laptop power limit, Ryzen TDP, STAPM limit, Lenovo Legion power limit reset, Lenovo Legion fan control, Fn+Q not working, Legion Toolkit alternative, battery charge limit Lenovo, Ryzen laptop overheating, thermal throttling">
+<link rel="canonical" href="https://vadym-star.github.io/RyzenGuard/">
+<link rel="icon" type="image/png" href="logo.png">
+<meta name="theme-color" content="#0b0b0e">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RyzenGuard">
+<meta property="og:title" content="RyzenGuard: your Ryzen laptop's power limits, kept the way you set them">
+<meta property="og:description" content="Free open-source tool for AMD Ryzen laptops. Restores your CPU power limits after every firmware reset, adds performance modes, fan control, GPU options and a battery charge limit.">
+<meta property="og:url" content="https://vadym-star.github.io/RyzenGuard/">
+<meta property="og:image" content="https://vadym-star.github.io/RyzenGuard/dashboard.png">
+<meta property="og:image:width" content="1320">
+<meta property="og:image:height" content="860">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RyzenGuard: keep your Ryzen laptop's power limits">
+<meta name="twitter:description" content="Restores CPU power limits after every firmware reset. Performance modes, fans, GPU and battery controls. Free and open source.">
+<meta name="twitter:image" content="https://vadym-star.github.io/RyzenGuard/dashboard.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "RyzenGuard",
+  "description": "Windows tray app that keeps AMD Ryzen laptop CPU power limits (STAPM, Fast, Slow) and temperature limit after the firmware resets them, with performance modes, fan control, NVIDIA GPU options and a battery charge limit for Lenovo laptops.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Windows 10, Windows 11",
+  "softwareVersion": "1.0.0",
+  "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "downloadUrl": "https://github.com/vadym-star/RyzenGuard/releases/latest",
+  "codeRepository": "https://github.com/vadym-star/RyzenGuard",
+  "url": "https://vadym-star.github.io/RyzenGuard/",
+  "image": "https://vadym-star.github.io/RyzenGuard/logo.png",
+  "screenshot": [
+    "https://vadym-star.github.io/RyzenGuard/dashboard.png",
+    "https://vadym-star.github.io/RyzenGuard/performance.png",
+    "https://vadym-star.github.io/RyzenGuard/fans.png",
+    "https://vadym-star.github.io/RyzenGuard/gpu.png",
+    "https://vadym-star.github.io/RyzenGuard/battery.png"
+  ],
+  "featureList": [
+    "Restore CPU power limits (STAPM, Fast, Slow) after every firmware reset",
+    "CPU temperature limit",
+    "Quiet, Balanced and Performance profiles with their own limits",
+    "Lenovo performance modes without Fn+Q",
+    "Per-app rules and per-app GPU choice",
+    "NVIDIA GPU stats and core clock limit",
+    "Lenovo fans at maximum, GPU power limit, MUX switch",
+    "Lenovo battery conservation, rapid charge and custom charge limit"
+  ],
+  "author": { "@type": "Person", "name": "vadym-star", "url": "https://github.com/vadym-star" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I stop my Lenovo Legion from resetting the CPU power limits?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Lenovo firmware restores its own STAPM, Fast and Slow limits when you switch modes with Fn+Q, plug in the charger or wake the laptop. RyzenGuard reads the limits back every few seconds and re-applies yours as soon as they change." }
+    },
+    {
+      "@type": "Question",
+      "name": "Is RyzenGuard an alternative to Ryzen Controller or Universal x86 Tuning Utility?",
+      "acceptedAnswer": { "@type": "Answer", "text": "For keeping power limits on an AMD Ryzen laptop, yes. It uses the same RyzenAdj library, stays in the tray and restores the limits automatically, and adds Lenovo performance modes, fan control, GPU options and a battery charge limit." }
+    },
+    {
+      "@type": "Question",
+      "name": "My Fn+Q key does not work. How do I change the Lenovo performance mode?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Pick Quiet, Balanced or Performance in RyzenGuard: on the Dashboard, the Performance page or in the tray menu. It switches the same firmware mode as Fn+Q." }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I lower the TDP of a Ryzen laptop to stop overheating?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Set the sustained (STAPM), boost (Fast) and long boost (Slow) power lower, for example 25 to 30 W on a 45 W CPU, and press Apply. RyzenGuard keeps those values even when the firmware tries to reset them." }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I limit battery charging to 80% on a Lenovo laptop?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Open the Battery page in RyzenGuard and choose Custom limit. Charging pauses at your limit (60 to 100%) and resumes 3% below it." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does RyzenGuard work on Intel laptops?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. CPU power limits use RyzenAdj, which only supports AMD Ryzen mobile processors." }
+    }
+  ]
+}
+</script>
+<style>
+  :root { --bg:#0b0b0e; --card:#17171c; --line:#2a2a31; --text:#f4f4f6; --muted:#a8a8b3; --red:#e8364a; --red2:#b31c34; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(1200px 600px at 30% -10%, #3a0e18 0%, var(--bg) 60%); color:var(--text);
+         font:17px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  a { color:#ff7b8a; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 24px; }
+  header { padding:64px 0 32px; text-align:center; }
+  header img.logo { width:84px; height:84px; }
+  h1 { font-size:46px; line-height:1.15; margin:18px 0 12px; letter-spacing:-0.5px; }
+  .lead { color:var(--muted); font-size:20px; max-width:760px; margin:0 auto 28px; }
+  .btn { display:inline-block; padding:15px 30px; border-radius:30px; font-weight:600; text-decoration:none; margin:6px; }
+  .primary { background:linear-gradient(135deg, var(--red), var(--red2)); color:#fff; box-shadow:0 8px 30px rgba(232,54,74,.35); }
+  .ghost { border:1px solid var(--line); color:var(--text); background:rgba(255,255,255,.04); }
+  .shot { display:block; width:100%; border-radius:18px; border:1px solid var(--line); box-shadow:0 30px 80px rgba(0,0,0,.55); margin:36px 0 0; }
+  h2 { font-size:30px; margin:64px 0 18px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px 24px; }
+  .card h3 { margin:0 0 6px; font-size:19px; }
+  .card p { margin:0; color:var(--muted); }
+  .shots { display:grid; grid-template-columns:repeat(auto-fit, minmax(420px, 1fr)); gap:16px; }
+  .shots img { width:100%; border-radius:14px; border:1px solid var(--line); }
+  details { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 20px; margin:10px 0; }
+  summary { cursor:pointer; font-weight:600; }
+  details p { color:var(--muted); margin:10px 0 0; }
+  .note { color:var(--muted); font-size:15px; }
+  footer { margin:72px 0 40px; color:var(--muted); font-size:15px; text-align:center; }
+  table { width:100%; border-collapse:collapse; }
+  td, th { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" src="logo.png" alt="RyzenGuard logo">
+    <h1>Your Ryzen laptop's power limits,<br>kept the way you set them</h1>
+    <p class="lead">RyzenGuard is a free, open-source Windows app for AMD Ryzen laptops. It restores your CPU power and temperature
+      limits every time the firmware resets them, and adds the controls many gaming laptops hide: performance modes without Fn+Q,
+      fan control, GPU options and a battery charge limit.</p>
+    <a class="btn primary" href="https://github.com/vadym-star/RyzenGuard/releases/latest">Download for Windows</a>
+    <a class="btn ghost" href="https://github.com/vadym-star/RyzenGuard">Source on GitHub</a>
+    <p class="note">Windows 10 / 11 · AMD Ryzen 2000 to Ryzen AI 300 · GPL-3.0 · no install, no telemetry</p>
+    <img class="shot" src="dashboard.png" alt="RyzenGuard dashboard with CPU temperature, power limits and performance mode" width="1320" height="860">
+  </header>
+
+  <h2>Why people use it</h2>
+  <div class="grid">
+    <div class="card"><h3>Limits that stay</h3><p>RyzenAdj and Ryzen Controller apply STAPM, Fast and Slow limits once. Lenovo and other firmware put
+      their own values back on every mode switch, charger plug or wake-up. RyzenGuard notices within seconds and restores yours.</p></div>
+    <div class="card"><h3>A cooler, quieter laptop</h3><p>Lower the power and temperature limit and the CPU stops running at 95 °C. Raise them a bit and
+      CPU-bound games get faster. On the test laptop 25 → 30 W gave about 10% more FPS.</p></div>
+    <div class="card"><h3>Fn+Q without Fn+Q</h3><p>Quiet, Balanced and Performance in one click, each with its own CPU limits. Per-app rules switch the
+      mode while a game is running. On other laptops the modes drive the Windows power slider.</p></div>
+    <div class="card"><h3>Lenovo Legion extras</h3><p>Fans at maximum, GPU power limit (cTGP and Dynamic Boost), MUX switch, battery conservation,
+      rapid charge and your own charge limit, without Lenovo Vantage.</p></div>
+    <div class="card"><h3>GPU control</h3><p>Live NVIDIA temperature, power and clock, a core clock limit, and a per-app choice of the power saving or
+      high performance GPU.</p></div>
+    <div class="card"><h3>Light and safe</h3><p>About 0.3% of one CPU core and 12 MB of memory in the tray. Nothing changes until you press Apply, and every
+      limit is gone after a reboot.</p></div>
+  </div>
+
+  <h2>Screenshots</h2>
+  <div class="shots">
+    <img src="performance.png" alt="Performance modes Quiet, Balanced and Performance with CPU power limits" loading="lazy" width="1320" height="860">
+    <img src="gpu.png" alt="NVIDIA GPU stats, power limit, MUX switch and per-app GPU choice" loading="lazy" width="1320" height="860">
+    <img src="fans.png" alt="Lenovo Legion fan speeds and fan control" loading="lazy" width="1320" height="860">
+    <img src="battery.png" alt="Battery charge limit, conservation and rapid charge on a Lenovo laptop" loading="lazy" width="1320" height="860">
+  </div>
+
+  <h2>What works on which laptop</h2>
+  <table>
+    <tr><th>Feature</th><th>Any AMD Ryzen laptop</th><th>Lenovo Legion / IdeaPad</th></tr>
+    <tr><td>CPU power limits (STAPM, Fast, Slow) and temperature limit, auto-restored</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Quiet / Balanced / Performance profiles</td><td>Windows power modes</td><td>Lenovo modes (Fn+Q)</td></tr>
+    <tr><td>Per-app rules, per-app GPU choice</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>NVIDIA GPU stats and clock limit</td><td>With an NVIDIA GPU</td><td>Yes</td></tr>
+    <tr><td>Fans at maximum, GPU power limit, MUX switch</td><td>No</td><td>Yes</td></tr>
+    <tr><td>Battery charge limit, conservation, rapid charge</td><td>No</td><td>Yes</td></tr>
+    <tr><td>Own fan speeds and fan curve</td><td>No</td><td>Legion 5 15ACH6H, experimental</td></tr>
+  </table>
+
+  <h2>Questions</h2>
+  <details><summary>How do I stop my Lenovo Legion from resetting the CPU power limits?</summary>
+    <p>Lenovo firmware restores its own STAPM, Fast and Slow limits when you switch modes with Fn+Q, plug in the charger or wake the laptop.
+      RyzenGuard reads the limits back every few seconds and re-applies yours as soon as they change.</p></details>
+  <details><summary>Is it an alternative to Ryzen Controller or Universal x86 Tuning Utility?</summary>
+    <p>For keeping power limits on an AMD Ryzen laptop, yes. It uses the same RyzenAdj library, stays in the tray and restores the limits
+      automatically, and adds Lenovo performance modes, fan control, GPU options and a battery charge limit.</p></details>
+  <details><summary>My Fn+Q key does not work. How do I change the Lenovo performance mode?</summary>
+    <p>Pick Quiet, Balanced or Performance on the Dashboard, the Performance page or in the tray menu. It switches the same firmware mode as Fn+Q.</p></details>
+  <details><summary>How do I lower the TDP of a Ryzen laptop to stop overheating?</summary>
+    <p>Set the sustained (STAPM), boost (Fast) and long boost (Slow) power lower, for example 25–30 W on a 45 W CPU, and press Apply.
+      RyzenGuard keeps those values even when the firmware tries to reset them.</p></details>
+  <details><summary>How do I limit battery charging to 80% on a Lenovo laptop?</summary>
+    <p>Open the Battery page and choose Custom limit. Charging pauses at your limit (60–100%) and resumes 3% below it.</p></details>
+  <details><summary>Does it work on Intel laptops?</summary>
+    <p>No. CPU power limits use RyzenAdj, which only supports AMD Ryzen mobile processors.</p></details>
+  <details><summary>Is it safe?</summary>
+    <p>Limits are not permanent: a reboot or exiting the app brings back the factory values. RyzenAdj uses the WinRing0 driver, which some
+      antivirus programs flag; read the <a href="https://github.com/vadym-star/RyzenGuard/blob/main/THIRD-PARTY-NOTICES.md">third-party notices</a> before you decide.</p></details>
+
+  <footer>
+    RyzenGuard is free software under the <a href="https://github.com/vadym-star/RyzenGuard/blob/main/LICENSE">GPL-3.0</a>.
+    Not affiliated with AMD, Lenovo or NVIDIA.<br>
+    README in <a href="https://github.com/vadym-star/RyzenGuard">English</a> ·
+    <a href="https://github.com/vadym-star/RyzenGuard/blob/main/docs/README.ru.md">Русский</a> · <a href="https://github.com/vadym-star/RyzenGuard/blob/main/docs/README.uk.md">Українська</a> · <a href="https://github.com/vadym-star/RyzenGuard/blob/main/docs/README.pl.md">Polski</a> ·
+    <a href="https://github.com/vadym-star/RyzenGuard/blob/main/docs/README.bg.md">Български</a> · <a href="https://github.com/vadym-star/RyzenGuard/blob/main/docs/README.zh-CN.md">简体中文</a> · <a href="https://github.com/vadym-star/RyzenGuard/blob/main/docs/README.es.md">Español</a> ·
+    <a href="https://github.com/vadym-star/RyzenGuard/blob/main/docs/README.pt-BR.md">Português</a> · <a href="https://github.com/vadym-star/RyzenGuard/blob/main/docs/README.de.md">Deutsch</a>
+  </footer>
+</div>
+</body>
+</html>
