@@ -13,11 +13,14 @@
   <a href="../README.md">English</a> ·
   <b>Русский</b> ·
   <a href="README.uk.md">Українська</a> ·
+  <a href="README.pl.md">Polski</a> ·
+  <a href="README.bg.md">Български</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
   <a href="README.es.md">Español</a> ·
   <a href="README.pt-BR.md">Português</a> ·
   <a href="README.de.md">Deutsch</a>
 </p>
+<p align="center"><sub>The <a href="../README.md">English README</a> is the main version. Translations may lag behind it.</sub></p>
 
 <p align="center">
   <img src="dashboard.png" width="820" alt="Главный экран RyzenGuard">
