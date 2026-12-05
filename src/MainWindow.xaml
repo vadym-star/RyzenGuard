@@ -1,0 +1,386 @@
+<Window x:Class="RyzenGuard.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="RyzenGuard" Width="1320" Height="860"
+        WindowStyle="None" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+        Background="#070709" FontFamily="{StaticResource UiFont}"
+        TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+
+    <!-- Custom chrome: system title bar removed, but window dragging and shadow are kept -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="64" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <!-- Layout is designed for 1320×860; on smaller screens (e.g. 1080p at 125% scaling) the window scales down proportionally -->
+    <Viewbox x:Name="Scaler" Stretch="Uniform">
+    <Grid x:Name="Root" Width="1320" Height="860" Background="{StaticResource BackgroundBrush}">
+        <Canvas x:Name="BackdropLayer" IsHitTestVisible="False" ClipToBounds="True" />
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="64" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+
+            <!-- Title bar -->
+            <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="34,0,0,0">
+                <!-- Logo in the same proportions as the app icon: dark disc, red ring, white dot -->
+                <Grid Width="32" Height="32" VerticalAlignment="Center">
+                    <Ellipse Width="31" Height="31">
+                        <Ellipse.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#26262E" Offset="0" />
+                                <GradientStop Color="#0A0A0C" Offset="1" />
+                            </LinearGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Ellipse Width="23.75" Height="23.75" StrokeThickness="3.25">
+                        <Ellipse.Stroke>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#FF5C6C" Offset="0" />
+                                <GradientStop Color="#A01224" Offset="1" />
+                            </LinearGradientBrush>
+                        </Ellipse.Stroke>
+                    </Ellipse>
+                    <Ellipse Width="6" Height="6" Fill="White" />
+                </Grid>
+                <TextBlock Text="RyzenGuard" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" Margin="14,0,0,2" />
+            </StackPanel>
+            <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,18,0">
+                <Button x:Name="MinButton" Style="{StaticResource WindowButton}" WindowChrome.IsHitTestVisibleInChrome="True" Margin="0,0,6,0" />
+                <Button x:Name="CloseButton" Style="{StaticResource WindowButton}" Background="#E8243A" WindowChrome.IsHitTestVisibleInChrome="True" />
+            </StackPanel>
+
+            <!-- Left menu -->
+            <Border Grid.Row="1" Style="{StaticResource Glass}" Margin="18,0,0,18" Padding="14,16">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="12,0,12,6">
+                        <Border Height="1" Background="{StaticResource DividerBrush}" Margin="0,0,0,16" />
+                        <TextBlock x:Name="SideMode" Style="{StaticResource Hint}" FontSize="15" />
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <TextBlock x:Name="SideTemp" Style="{StaticResource Label}" FontSize="19" />
+                            <Grid x:Name="SideFanHost" Width="18" Height="18" Margin="16,1,8,0" VerticalAlignment="Center" />
+                            <TextBlock x:Name="SideFan" Style="{StaticResource Label}" FontSize="19" Foreground="{StaticResource MutedBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel x:Name="Nav" />
+                </DockPanel>
+            </Border>
+
+            <!-- Pages -->
+            <Grid x:Name="Pages" Grid.Row="1" Grid.Column="1" Margin="24,0,26,18">
+
+                <!-- Dashboard -->
+                <Grid x:Name="DashboardPage">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="500" />
+                        <ColumnDefinition Width="24" />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+                        <Grid x:Name="HeroHost" Height="420" />
+                        <UniformGrid x:Name="Stats" Grid.Row="1" Columns="3" Margin="-8,4,-8,16" />
+                        <Border Grid.Row="2" Style="{StaticResource Glass}" Padding="28,22,28,22">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition />
+                                </Grid.RowDefinitions>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Temperature" Style="{StaticResource Label}" />
+                                    <TextBlock Text="last 2 minutes" Style="{StaticResource Hint}" Margin="12,0,0,1" VerticalAlignment="Bottom" />
+                                </StackPanel>
+                                <TextBlock x:Name="ChartNow" Style="{StaticResource Value}" FontSize="22" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                <Grid Grid.Row="1" Margin="0,14,0,0">
+                                    <Border x:Name="ChartHost" ClipToBounds="True" />
+                                    <TextBlock x:Name="ChartLimit" Style="{StaticResource Hint}" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Top" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+                        <Border Style="{StaticResource Glass}" Padding="28,24,28,26">
+                            <StackPanel>
+                                <TextBlock Text="Power limits" Style="{StaticResource CardTitle}" />
+                                <TextBlock x:Name="LimitsSubtitle" Style="{StaticResource CardSubtitle}" />
+                                <StackPanel x:Name="DashRows" Margin="0,10,0,18" />
+                                <Button x:Name="DashApply" Style="{StaticResource PillButton}" Content="Apply" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Row="1" Style="{StaticResource Glass}" Margin="0,18,0,18" Padding="28,22,28,24">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="Performance mode" Style="{StaticResource CardTitle}" />
+                                    <TextBlock x:Name="ModeRule" Style="{StaticResource Hint}" Foreground="{StaticResource RedSoftBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0" />
+                                </Grid>
+                                <Border CornerRadius="28" Background="#12FFFFFF" BorderBrush="#30FFFFFF" BorderThickness="1" Height="56" Margin="0,16,0,0">
+                                    <UniformGrid x:Name="DashModes" Columns="3" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Row="2" Style="{StaticResource Glass}" Padding="28,20,28,18">
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Top">
+                                    <TextBlock Text="Activity" Style="{StaticResource Label}" />
+                                    <TextBlock x:Name="OpenLogsLink" Text="Open logs" Style="{StaticResource Hint}" Margin="0" HorizontalAlignment="Right" VerticalAlignment="Center" Cursor="Hand" />
+                                </Grid>
+                                <StackPanel x:Name="ActivityLines" Margin="0,10,0,0" />
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- Performance -->
+                <Grid x:Name="PerformancePage">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="270" />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <StackPanel Margin="4,0,0,22">
+                        <TextBlock Text="Performance" Style="{StaticResource PageTitle}" />
+                        <TextBlock x:Name="PerfSubtitle" Style="{StaticResource PageSubtitle}" />
+                    </StackPanel>
+                    <UniformGrid x:Name="ModeCards" Grid.Row="1" Columns="3" Margin="-10,0,-10,0" />
+                    <Border Grid.Row="2" Style="{StaticResource Glass}" Margin="0,22,0,0" Padding="30,24,30,26" VerticalAlignment="Top">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="48" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.ColumnSpan="3">
+                                <TextBlock x:Name="ProfileTitle" Style="{StaticResource CardTitle}" />
+                                <TextBlock Text="Click a mode above to switch to it and edit its limits." Style="{StaticResource CardSubtitle}" />
+                            </StackPanel>
+                            <StackPanel x:Name="PerfRowsLeft" Grid.Row="1" Margin="0,8,0,0" />
+                            <StackPanel x:Name="PerfRowsRight" Grid.Row="1" Grid.Column="2" Margin="0,8,0,0" />
+                            <Border x:Name="PerfFansHost" Grid.Row="2" Margin="0,14,0,0" VerticalAlignment="Center" />
+                            <Button x:Name="PerfApply" Grid.Row="2" Grid.Column="2" Style="{StaticResource PillButton}" Content="Save profile" Margin="0,14,0,0" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- Fans -->
+                <Grid x:Name="FansPage">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="236" />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <StackPanel Margin="4,0,0,18">
+                        <TextBlock Text="Fans" Style="{StaticResource PageTitle}" />
+                        <TextBlock x:Name="FansSubtitle" Style="{StaticResource PageSubtitle}" />
+                    </StackPanel>
+                    <UniformGrid x:Name="FanCards" Grid.Row="1" Columns="2" Margin="-10,0,-10,0" />
+                    <Border Grid.Row="2" Style="{StaticResource Glass}" Margin="0,18,0,0" Padding="30,20,30,16">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top">
+                                <TextBlock Text="Control" Style="{StaticResource CardTitle}" VerticalAlignment="Center" />
+                                <Border HorizontalAlignment="Right" Width="560" Height="52" CornerRadius="26" Background="#12FFFFFF" BorderBrush="#30FFFFFF" BorderThickness="1">
+                                    <UniformGrid x:Name="FanModes" Columns="4" />
+                                </Border>
+                            </Grid>
+                            <TextBlock x:Name="FanState" DockPanel.Dock="Bottom" Style="{StaticResource Label}" Margin="0,6,0,0" />
+                            <Grid Margin="0,8,0,0">
+                                <StackPanel x:Name="FanAutoPanel" />
+                                <StackPanel x:Name="FanFixedPanel" />
+                                <Grid x:Name="FanCurvePanel">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Border x:Name="CurveHost" />
+                                    <Grid Grid.Row="1" Margin="0,8,0,0">
+                                        <Border HorizontalAlignment="Left" Width="420" Height="48" CornerRadius="24" Background="#12FFFFFF" BorderBrush="#30FFFFFF" BorderThickness="1">
+                                            <UniformGrid x:Name="CurveTargets" Columns="3" />
+                                        </Border>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button x:Name="CurveReset" Style="{StaticResource GlassButton}" Content="Factory curve" Margin="0,0,12,0" />
+                                            <Button x:Name="CurveSave" Style="{StaticResource PillButton}" Content="Save curve" Width="200" Height="52" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Grid>
+                                <TextBlock x:Name="FanMaxPanel" Style="{StaticResource Hint}" FontSize="16.5" Margin="0,8,0,0"
+                                           Text="Both fans at full speed. Lenovo only allows this in its Custom mode, so RyzenGuard switches to it while keeping your CPU limits." />
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+
+                <!-- GPU -->
+                <Grid x:Name="GpuPage">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <StackPanel Margin="4,0,0,18">
+                        <TextBlock Text="GPU" Style="{StaticResource PageTitle}" />
+                        <TextBlock x:Name="GpuSubtitle" Style="{StaticResource PageSubtitle}" />
+                    </StackPanel>
+                    <UniformGrid x:Name="GpuStats" Grid.Row="1" Columns="4" Margin="-8,0,-8,18" />
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="500" />
+                            <ColumnDefinition Width="22" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-12,0" Padding="0,0,12,0">
+                            <StackPanel>
+                                <Border x:Name="GpuPowerCard" Style="{StaticResource Glass}" Padding="30,20,30,6">
+                                    <StackPanel x:Name="GpuPowerRows">
+                                        <TextBlock Text="Power" Style="{StaticResource CardTitle}" />
+                                        <TextBlock x:Name="GpuPowerTotal" Style="{StaticResource CardSubtitle}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="GpuClockCard" Style="{StaticResource Glass}" Padding="30,20,30,6" Margin="0,18,0,0">
+                                    <StackPanel x:Name="GpuClockRows">
+                                        <TextBlock Text="Core clock" Style="{StaticResource CardTitle}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="MuxCard" Style="{StaticResource Glass}" Padding="30,20,30,24" Margin="0,18,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Display mode" Style="{StaticResource CardTitle}" />
+                                        <TextBlock Text="Hybrid saves power: the screen runs on the integrated GPU and the discrete one wakes up for games. Discrete only wires the screen straight to the discrete GPU for more FPS and G-Sync, but the laptop runs hotter. Needs a restart." Style="{StaticResource CardSubtitle}" />
+                                        <Border Height="52" CornerRadius="26" Background="#12FFFFFF" BorderBrush="#30FFFFFF" BorderThickness="1" Margin="0,16,0,0">
+                                            <UniformGrid x:Name="MuxModes" Columns="2" />
+                                        </Border>
+                                        <Grid x:Name="MuxPendingRow" Margin="0,16,0,0" Visibility="Collapsed">
+                                            <TextBlock Text="Restart to switch" Style="{StaticResource Label}" Foreground="{StaticResource RedSoftBrush}" VerticalAlignment="Center" />
+                                            <Button x:Name="RestartNow" Style="{StaticResource GlassButton}" Content="Restart now" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <Border Grid.Column="2" Style="{StaticResource Glass}" Padding="26,20,26,20">
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Top">
+                                    <TextBlock Text="Apps" Style="{StaticResource CardTitle}" VerticalAlignment="Center" />
+                                    <Button x:Name="AddGpuApp" Style="{StaticResource GlassButton}" Height="46" Content="Add app" HorizontalAlignment="Right" />
+                                </Grid>
+                                <TextBlock x:Name="GpuAppsHint" DockPanel.Dock="Top" Style="{StaticResource CardSubtitle}" Margin="0,8,0,12" />
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-12,0" Padding="0,0,12,0">
+                                    <StackPanel x:Name="GpuAppList" />
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- Battery -->
+                <Grid x:Name="BatteryPage">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Margin="4,0,0,18">
+                        <TextBlock Text="Battery" Style="{StaticResource PageTitle}" />
+                        <TextBlock x:Name="BatterySubtitle" Style="{StaticResource PageSubtitle}" />
+                    </StackPanel>
+                    <UniformGrid x:Name="BatteryStats" Grid.Row="1" Columns="4" Margin="-8,0,-8,18" />
+                    <Border x:Name="BatteryControlCard" Grid.Row="2" Style="{StaticResource Glass}" Padding="30,20,30,22">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="Charging" Style="{StaticResource CardTitle}" VerticalAlignment="Center" />
+                                <Border HorizontalAlignment="Right" Width="640" Height="52" CornerRadius="26" Background="#12FFFFFF" BorderBrush="#30FFFFFF" BorderThickness="1">
+                                    <UniformGrid x:Name="BatteryModes" Columns="4" />
+                                </Border>
+                            </Grid>
+                            <TextBlock x:Name="BatteryDesc" Style="{StaticResource Hint}" FontSize="16" Margin="0,16,0,0" />
+                            <StackPanel x:Name="BatteryLimitHost" Margin="0,6,0,0" />
+                            <TextBlock x:Name="BatteryState" Style="{StaticResource Label}" Margin="0,12,0,0" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Rules -->
+                <Grid x:Name="RulesPage">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <Grid Margin="4,0,0,22">
+                        <StackPanel Margin="0,0,240,0">
+                            <TextBlock Text="Rules" Style="{StaticResource PageTitle}" />
+                            <TextBlock Text="While an app is open, RyzenGuard switches to its mode. If several apps match, the strongest mode wins." Style="{StaticResource PageSubtitle}" />
+                        </StackPanel>
+                        <Button x:Name="AddRule" Style="{StaticResource PillButton}" Width="210" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,-12,0" Padding="0,0,12,0">
+                        <StackPanel x:Name="RuleList" />
+                    </ScrollViewer>
+                    <TextBlock x:Name="RulesEmpty" Grid.Row="1" Text="No rules yet. Add one for your games or heavy apps." Style="{StaticResource Label}" Foreground="{StaticResource MutedBrush}" FontWeight="Normal" Margin="4,8,0,0" />
+                </Grid>
+
+                <!-- Settings -->
+                <ScrollViewer x:Name="SettingsPage" VerticalScrollBarVisibility="Auto" Margin="0,0,-12,0" Padding="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="Settings" Style="{StaticResource PageTitle}" Margin="4,0,0,22" />
+                        <Border Style="{StaticResource Glass}" Padding="30,22,30,8">
+                            <StackPanel x:Name="StartupRows">
+                                <TextBlock Text="Startup" Style="{StaticResource CardTitle}" Margin="0,0,0,4" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Glass}" Padding="30,22,30,8" Margin="0,18,0,0">
+                            <StackPanel x:Name="ProtectionRows">
+                                <TextBlock Text="Protection" Style="{StaticResource CardTitle}" Margin="0,0,0,4" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Glass}" Padding="30,22,30,26" Margin="0,18,0,0">
+                            <StackPanel>
+                                <TextBlock Text="About" Style="{StaticResource CardTitle}" />
+                                <TextBlock x:Name="AboutText" Style="{StaticResource CardSubtitle}" Margin="0,8,0,20" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="LogsButton" Style="{StaticResource GlassButton}" Content="Open logs" Margin="0,0,14,0" />
+                                    <Button x:Name="FolderButton" Style="{StaticResource GlassButton}" Content="Open app folder" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- App picker for a new rule -->
+        <Grid x:Name="Overlay" Visibility="Collapsed" Opacity="0">
+            <Border x:Name="OverlayDim" Background="#C8040406" />
+            <Border Style="{StaticResource Glass}" Background="#F0141418" Width="640" Height="680" Padding="32,28,32,28">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Text="Choose an app" Style="{StaticResource CardTitle}" />
+                        <TextBlock x:Name="PickerSubtitle" Style="{StaticResource CardSubtitle}" />
+                    </StackPanel>
+                    <Button x:Name="PickerCancel" DockPanel.Dock="Bottom" Style="{StaticResource GlassButton}" Content="Cancel" HorizontalAlignment="Right" Margin="0,18,0,0" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,18,-12,0" Padding="0,0,12,0">
+                        <StackPanel x:Name="PickerList" />
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+    </Viewbox>
+</Window>
