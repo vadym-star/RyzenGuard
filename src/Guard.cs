@@ -26,6 +26,11 @@ namespace RyzenGuard
         private Timer _timer;
         private Timer _sampler;
         private RyzenAdj _ry;
+        // When the current CPU call started (ms since launch), 0 when there is none.
+        // A libryzenadj call can hang when the SMU stops answering; the watchdog then restarts the app.
+        private long _busySince;
+        private Timer _watchdog;
+        private int _restarting;
         private string _lastError;
         private int _coApplied;
 
@@ -58,6 +63,7 @@ namespace RyzenGuard
             _timer = new Timer(_ => Check(false), null, 0, Settings.CheckSeconds * 1000);
             // Temperature and power for the chart once a second, without touching the limits
             _sampler = new Timer(_ => TakeSample(), null, 1000, 1000);
+            _watchdog = new Timer(_ => Watch(), null, 5000, 5000);
             Logger.Info($"Watching limits every {Settings.CheckSeconds} s: {Settings.Target}");
         }
 
@@ -72,6 +78,7 @@ namespace RyzenGuard
         private void TakeSample()
         {
             if (!Sampling || !Monitor.TryEnter(_sync)) return;
+            _busySince = Clock.ElapsedMilliseconds + 1;
             try
             {
                 if (_ry == null) return;
@@ -85,6 +92,7 @@ namespace RyzenGuard
             }
             finally
             {
+                _busySince = 0;
                 Monitor.Exit(_sync);
             }
         }
@@ -128,6 +136,7 @@ namespace RyzenGuard
         {
             // Checks don't overlap
             if (!Monitor.TryEnter(_sync)) return;
+            _busySince = Clock.ElapsedMilliseconds + 1;
             try
             {
                 if (_ry == null)
@@ -203,6 +212,7 @@ namespace RyzenGuard
             }
             finally
             {
+                _busySince = 0;
                 Monitor.Exit(_sync);
                 Updated?.Invoke();
             }
@@ -217,11 +227,39 @@ namespace RyzenGuard
             Logger.Error(message);
         }
 
+        // A CPU call has not returned for 20 s: the SMU is stuck and will not let go.
+        // A thread stuck in native code cannot be aborted, so start a fresh copy of the app and exit.
+        private void Watch()
+        {
+            long since = _busySince;
+            if (since == 0 || Clock.ElapsedMilliseconds - since < 20000) return;
+            if (Interlocked.Exchange(ref _restarting, 1) == 1) return;
+            Logger.Error($"CPU call has not returned for {(Clock.ElapsedMilliseconds - since) / 1000} s, restarting RyzenGuard");
+            try
+            {
+                string exe = System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName;
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = "cmd.exe",
+                    Arguments = $"/c timeout /t 3 /nobreak >nul & start \"\" \"{exe}\" --autostart",
+                    CreateNoWindow = true,
+                    WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden,
+                    UseShellExecute = false
+                });
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Could not restart RyzenGuard", ex);
+            }
+            Environment.Exit(3);
+        }
+
         public void Dispose()
         {
             SystemEvents.PowerModeChanged -= OnPowerModeChanged;
             _timer?.Dispose();
             _sampler?.Dispose();
+            _watchdog?.Dispose();
             lock (_sync)
             {
                 _ry?.Dispose();
